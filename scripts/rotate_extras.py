@@ -269,14 +269,14 @@ def main():
             state["queue"].append(tid)
     staying = [tid for tid in rotating if tid not in leaving]
     incoming_ids = [t["id"] for t in new_tracks if t["id"] not in base_set]
-    state["onAir"] = base_ids + staying + incoming_ids
+    state["onAir"] = list(dict.fromkeys(base_ids + staying + incoming_ids))
     state["history"] = (state["history"] + [{"at": int(time.time()), "in": [t["id"] for t in new_tracks], "out": leaving}])[-60:]
 
     fixed = [t for t in active if t["id"].startswith("yt-")]
     extras = {t["id"]: t for t in active if not t["id"].startswith("yt-")}
     extras.update({t["id"]: t for t in new_tracks})
     extras.update({tid: t for tid, t in state["parked"].items() if tid in state["onAir"]})
-    new_active = fixed + [extras[tid] for tid in state["onAir"] if tid in extras]
+    new_active = list({t["id"]: t for t in (fixed + [extras[tid] for tid in state["onAir"] if tid in extras])}.values())
     for tid in state["onAir"]:
         state["parked"].pop(tid, None)
 

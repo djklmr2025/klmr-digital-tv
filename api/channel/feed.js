@@ -3,6 +3,9 @@
  * Includes 72 Official YouTube HD Remixes + 204 Pure Electronic Google Drive Vault Tracks (276 Total)
  * Plus Dutch/European CTV Sponsored Spots & VAST/VMAP Monetization Engine (Azerion / Improve Digital Ready)
  */
+const fs = require('fs');
+const path = require('path');
+
 // Single source of truth shared with the web player (app.js fetches /catalog/active.json).
 // Retired tracks live in catalog/retired.json; manage both with scripts/catalog.js.
 const MasterCatalog = require('../../catalog/active.json').map((t) => ({
@@ -18,12 +21,36 @@ const MasterCatalog = require('../../catalog/active.json').map((t) => ({
 }));
 
 /**
- * Dutch / European CTV Sponsored Spots Queue (Azerion / Improve Digital / Direct Brand Sponsors)
- * When active spots are added here (or via KLMR_SPONSOR_SPOT_URL env var), the playout engine
- * automatically interleaves a sponsored spot every SPONSOR_INTERVAL_TRACKS music videos
- * across Roku TV and Web OTT without requiring a Roku .pkg rebuild.
+ * Ecosystem & CTV Sponsored Spots Queue (catalog/spots.json + optional env var override).
+ * Enabled spots are interleaved every SPONSOR_INTERVAL_TRACKS music videos across Roku TV
+ * and Web OTT without requiring a Roku .pkg rebuild.
  */
-const SponsoredSpots = process.env.KLMR_SPONSOR_SPOT_URL ? [
+let spotsFileCfg = { intervalTracks: 6, spots: [] };
+try {
+  const spotsPath = path.resolve(__dirname, '../../catalog/spots.json');
+  if (fs.existsSync(spotsPath)) {
+    spotsFileCfg = JSON.parse(fs.readFileSync(spotsPath, 'utf8'));
+  }
+} catch {}
+
+const fileSpots = Array.isArray(spotsFileCfg.spots)
+  ? spotsFileCfg.spots.filter((s) => s && s.enabled !== false && s.url).map((s) => ({
+      id: s.id || 'spot-ecosystem',
+      title: s.title || 'ARKAIOS Partner Spot',
+      artist: s.artist || 'KLMR Official Channel HD',
+      genre: s.genre || 'SPONSORED SPOT / CTV AD',
+      badge: s.badge || 'PATROCINADOR OFICIAL',
+      youtubeId: null,
+      url: s.url,
+      duration: parseInt(s.duration || '15', 10),
+      format: s.format || 'mp4',
+      isSponsoredSpot: true,
+      code: s.code || null,
+      ctaUrl: s.ctaUrl || null
+    }))
+  : [];
+
+const envSpots = process.env.KLMR_SPONSOR_SPOT_URL ? [
   {
     id: "sponsor-spot-primary",
     title: process.env.KLMR_SPONSOR_TITLE || "KLMR Official Partner Spot",
@@ -38,7 +65,11 @@ const SponsoredSpots = process.env.KLMR_SPONSOR_SPOT_URL ? [
   }
 ] : [];
 
-const SPONSOR_INTERVAL_TRACKS = parseInt(process.env.KLMR_SPONSOR_INTERVAL || "6", 10);
+const SponsoredSpots = [...envSpots, ...fileSpots];
+const SPONSOR_INTERVAL_TRACKS = parseInt(
+  process.env.KLMR_SPONSOR_INTERVAL || String(spotsFileCfg.intervalTracks || 6),
+  10
+);
 
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -196,6 +227,12 @@ module.exports = async (req, res) => {
     seekSeconds: isRoku ? undefined : seekSeconds,
     currentTrack: currentTrack,
     nextTrack: effectivePlaylist[(activeIndex + 1) % effectivePlaylist.length],
+    channelConfig: {
+      logoPosition: "left",
+      clockShowDate: true,
+      nowPlayingSeconds: 5,
+      exclusiveBadge: "KLMR EXCLUSIVE · CD TRCKAS"
+    },
     adMonetization: {
       ssaiReady: true,
       vastVersion: "4.2",
