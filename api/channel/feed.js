@@ -144,6 +144,7 @@ function getEnabledSpecialBlocks(cfg) {
     if (s.ending && s.ending.url) items.push(s.ending);
     blocks.push({
       id: s.id || `special-${i + 1}`,
+      startAtIndex: Math.max(0, parseInt(String(s.startAtIndex || 0), 10) || 0),
       insertEveryTracks: Math.max(1, parseInt(String(s.insertEveryTracks || 56), 10)),
       items
     });
@@ -158,10 +159,10 @@ function getSpecialBlockSlots(baseLen, cfg) {
   for (let b = 0; b < blocks.length; b++) {
     const blk = blocks[b];
     let slotCount = 0;
-    for (let at = 0; at < baseLen; at += blk.insertEveryTracks) {
+    for (let at = blk.startAtIndex; at < baseLen; at += blk.insertEveryTracks) {
       const items = blk.items.map((item, itemIdx) => ({
         ...item,
-        id: `${item.id}-blk-${slotCount}-${itemIdx}`,
+        id: `${item.id}-blk-${b}-${slotCount}-${itemIdx}`,
         isSpecialBlock: true
       }));
       slots.push({ atIndex: at, items });
