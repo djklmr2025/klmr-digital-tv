@@ -116,9 +116,9 @@ function shuffleWithSeed(arr, seed) {
 }
 
 function getSmartPlayoutQueue(baseCatalog, nowSeconds, totalDuration) {
-  const cycleNumber = Math.floor(nowSeconds / totalDuration);
-  if (cycleNumber === 0) return baseCatalog.slice();
-  return shuffleWithSeed(baseCatalog, cycleNumber);
+  void nowSeconds;
+  void totalDuration;
+  return baseCatalog.slice();
 }
 // ════════════════════════════════════ FIN SMART ROTATION ENGINE ════════════
 

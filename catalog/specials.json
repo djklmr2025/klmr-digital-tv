@@ -8,20 +8,35 @@
       "insertEveryTracks": 132,
       "cover": "assets/electro-rusia.jpg",
       "opening": {
-        "id": "special-navidad-opening",
-        "title": "Nina & Arkaios les desean una feliz navidad (Opening)",
-        "artist": "NINA & ARKAIOS · KLMR Official Channel HD",
-        "genre": "ESPECIAL NAVIDAD · OPENING",
-        "badge": "ESPECIAL NAVIDAD · OPENING",
-        "url": "https://pub-00ab8b5a231a4f97a7c0cfc929a33773.r2.dev/especial-electro-rusia/00-opening-navidad-nina.mp4",
-        "mp4Url": "https://pub-00ab8b5a231a4f97a7c0cfc929a33773.r2.dev/especial-electro-rusia/00-opening-navidad-nina.mp4",
+        "id": "spot-muse-nina-N1YFB1-pre",
+        "title": "Muse AI · Usa el código N1YFB1 (1,000M Tokens Gratis)",
+        "artist": "MUSE AI · Apoya a NINA ARKAIOS (nina-arkaios.arkaios2026.workers.dev)",
+        "genre": "ECOSISTEMA ARKAIOS · SPOT",
+        "badge": "PATROCINADOR · MUSE AI",
+        "url": "https://klmr-digital-tv.vercel.app/assets/spots/spot-muse-nina-N1YFB1.mp4?v=3",
+        "mp4Url": "https://klmr-digital-tv.vercel.app/assets/spots/spot-muse-nina-N1YFB1.mp4?v=3",
         "duration": 10,
-        "width": 1280,
-        "height": 720,
         "format": "mp4",
-        "isSpecialBlock": true
+        "isSponsoredSpot": true,
+        "isSpecialBlock": true,
+        "code": "N1YFB1",
+        "ctaUrl": "https://nina-arkaios.arkaios2026.workers.dev/"
       },
       "tracks": [
+        {
+          "id": "special-navidad-opening",
+          "title": "Nina & Arkaios les desean una feliz navidad (Opening)",
+          "artist": "NINA & ARKAIOS · KLMR Official Channel HD",
+          "genre": "ESPECIAL NAVIDAD · OPENING",
+          "badge": "ESPECIAL NAVIDAD · OPENING",
+          "url": "https://pub-00ab8b5a231a4f97a7c0cfc929a33773.r2.dev/especial-electro-rusia/00-opening-navidad-nina.mp4",
+          "mp4Url": "https://pub-00ab8b5a231a4f97a7c0cfc929a33773.r2.dev/especial-electro-rusia/00-opening-navidad-nina.mp4",
+          "duration": 10,
+          "width": 1280,
+          "height": 720,
+          "format": "mp4",
+          "isSpecialBlock": true
+        },
         {
           "position": 1,
           "playlistIndex": 1,
@@ -591,41 +606,62 @@
           "thumbnail": "assets/electro-rusia.jpg",
           "format": "mp4",
           "isSpecialBlock": true
+        },
+        {
+          "id": "special-navidad-ending",
+          "title": "Nina & Arkaios les desean una feliz navidad (Ending)",
+          "artist": "NINA & ARKAIOS · KLMR Official Channel HD",
+          "genre": "ESPECIAL NAVIDAD · ENDING",
+          "badge": "ESPECIAL NAVIDAD · ENDING",
+          "url": "https://pub-00ab8b5a231a4f97a7c0cfc929a33773.r2.dev/especial-electro-rusia/32-ending-navidad-nina.mp4",
+          "mp4Url": "https://pub-00ab8b5a231a4f97a7c0cfc929a33773.r2.dev/especial-electro-rusia/32-ending-navidad-nina.mp4",
+          "duration": 10,
+          "width": 1280,
+          "height": 720,
+          "format": "mp4",
+          "isSpecialBlock": true
         }
       ],
       "ending": {
-        "id": "special-navidad-ending",
-        "title": "Nina & Arkaios les desean una feliz navidad (Ending)",
-        "artist": "NINA & ARKAIOS · KLMR Official Channel HD",
-        "genre": "ESPECIAL NAVIDAD · ENDING",
-        "badge": "ESPECIAL NAVIDAD · ENDING",
-        "url": "https://pub-00ab8b5a231a4f97a7c0cfc929a33773.r2.dev/especial-electro-rusia/32-ending-navidad-nina.mp4",
-        "mp4Url": "https://pub-00ab8b5a231a4f97a7c0cfc929a33773.r2.dev/especial-electro-rusia/32-ending-navidad-nina.mp4",
+        "id": "spot-muse-nina-N1YFB1-post",
+        "title": "Muse AI · Usa el código N1YFB1 (1,000M Tokens Gratis)",
+        "artist": "MUSE AI · Apoya a NINA ARKAIOS (nina-arkaios.arkaios2026.workers.dev)",
+        "genre": "ECOSISTEMA ARKAIOS · SPOT",
+        "badge": "PATROCINADOR · MUSE AI",
+        "url": "https://klmr-digital-tv.vercel.app/assets/spots/spot-muse-nina-N1YFB1.mp4?v=3",
+        "mp4Url": "https://klmr-digital-tv.vercel.app/assets/spots/spot-muse-nina-N1YFB1.mp4?v=3",
         "duration": 10,
-        "width": 1280,
-        "height": 720,
         "format": "mp4",
-        "isSpecialBlock": true
+        "isSponsoredSpot": true,
+        "isSpecialBlock": true,
+        "code": "N1YFB1",
+        "ctaUrl": "https://nina-arkaios.arkaios2026.workers.dev/"
       },
       "programming": {
         "name": "Electro Rusia",
-        "order": "opening + 30 videoclips en orden de playlist Spotify + ending",
-        "totalItems": 32,
+        "order": "spot Nina pre + opening + 30 videoclips en orden de playlist Spotify + ending + spot Nina post",
+        "totalItems": 34,
         "videoclips": 30,
         "excludedIndexes": [
           31
         ],
         "excludedNote": "Pista #31 (Caifanes - Ayer Me Dijo un Ave) reservada temporalmente para version House Acapella.",
-        "totalDurationSeconds": 6475,
+        "totalDurationSeconds": 6495,
         "barraDeProgramacion": [
           {
             "position": 0,
+            "type": "spot-pre",
+            "title": "Muse AI · Usa el código N1YFB1 (1,000M Tokens Gratis)",
+            "durationSeconds": 10
+          },
+          {
+            "position": 1,
             "type": "opening",
             "title": "Nina & Arkaios les desean una feliz navidad (Opening)",
             "durationSeconds": 10
           },
           {
-            "position": 1,
+            "position": 2,
             "type": "videoclip",
             "playlistIndex": 1,
             "artist": "RÜFÜS DU SOL",
@@ -633,7 +669,7 @@
             "durationSeconds": 578
           },
           {
-            "position": 2,
+            "position": 3,
             "type": "videoclip",
             "playlistIndex": 2,
             "artist": "Alok, Zeeba, Bruno Martini",
@@ -641,7 +677,7 @@
             "durationSeconds": 264
           },
           {
-            "position": 3,
+            "position": 4,
             "type": "videoclip",
             "playlistIndex": 3,
             "artist": "DJ KLMR Official",
@@ -649,7 +685,7 @@
             "durationSeconds": 219
           },
           {
-            "position": 4,
+            "position": 5,
             "type": "videoclip",
             "playlistIndex": 4,
             "artist": "Vintage Culture, Rooftime",
@@ -657,7 +693,7 @@
             "durationSeconds": 255
           },
           {
-            "position": 5,
+            "position": 6,
             "type": "videoclip",
             "playlistIndex": 5,
             "artist": "Matt Sassari, HUGEL, Sonique",
@@ -665,7 +701,7 @@
             "durationSeconds": 161
           },
           {
-            "position": 6,
+            "position": 7,
             "type": "videoclip",
             "playlistIndex": 6,
             "artist": "HUGEL, Ultra Naté, Imael Angel",
@@ -673,7 +709,7 @@
             "durationSeconds": 142
           },
           {
-            "position": 7,
+            "position": 8,
             "type": "videoclip",
             "playlistIndex": 7,
             "artist": "BUNT., Nate Traveller",
@@ -681,7 +717,7 @@
             "durationSeconds": 170
           },
           {
-            "position": 8,
+            "position": 9,
             "type": "videoclip",
             "playlistIndex": 8,
             "artist": "Calvin Harris, Clementine Douglas",
@@ -689,7 +725,7 @@
             "durationSeconds": 219
           },
           {
-            "position": 9,
+            "position": 10,
             "type": "videoclip",
             "playlistIndex": 9,
             "artist": "Elderbrook, Bob Moses",
@@ -697,7 +733,7 @@
             "durationSeconds": 260
           },
           {
-            "position": 10,
+            "position": 11,
             "type": "videoclip",
             "playlistIndex": 10,
             "artist": "Dynoro, GIGI D'AGOSTINO",
@@ -705,7 +741,7 @@
             "durationSeconds": 210
           },
           {
-            "position": 11,
+            "position": 12,
             "type": "videoclip",
             "playlistIndex": 11,
             "artist": "Disclosure, Eliza Doolittle",
@@ -713,7 +749,7 @@
             "durationSeconds": 209
           },
           {
-            "position": 12,
+            "position": 13,
             "type": "videoclip",
             "playlistIndex": 12,
             "artist": "FEZZO, Buogo, LoudNaess, JADE",
@@ -721,7 +757,7 @@
             "durationSeconds": 191
           },
           {
-            "position": 13,
+            "position": 14,
             "type": "videoclip",
             "playlistIndex": 13,
             "artist": "Martin Garrix",
@@ -729,7 +765,7 @@
             "durationSeconds": 192
           },
           {
-            "position": 14,
+            "position": 15,
             "type": "videoclip",
             "playlistIndex": 14,
             "artist": "Alan Walker",
@@ -737,7 +773,7 @@
             "durationSeconds": 163
           },
           {
-            "position": 15,
+            "position": 16,
             "type": "videoclip",
             "playlistIndex": 15,
             "artist": "SHOUSE",
@@ -745,7 +781,7 @@
             "durationSeconds": 291
           },
           {
-            "position": 16,
+            "position": 17,
             "type": "videoclip",
             "playlistIndex": 16,
             "artist": "Tiësto, Odd Mob, Goodboys",
@@ -753,7 +789,7 @@
             "durationSeconds": 144
           },
           {
-            "position": 17,
+            "position": 18,
             "type": "videoclip",
             "playlistIndex": 17,
             "artist": "Sebastian Ingrosso, Tommy Trash, John Martin",
@@ -761,7 +797,7 @@
             "durationSeconds": 244
           },
           {
-            "position": 18,
+            "position": 19,
             "type": "videoclip",
             "playlistIndex": 18,
             "artist": "Dimitri Vegas & Like Mike, Tiësto, Dido, W&W",
@@ -769,7 +805,7 @@
             "durationSeconds": 140
           },
           {
-            "position": 19,
+            "position": 20,
             "type": "videoclip",
             "playlistIndex": 19,
             "artist": "Lana Del Rey, Anyma",
@@ -777,7 +813,7 @@
             "durationSeconds": 210
           },
           {
-            "position": 20,
+            "position": 21,
             "type": "videoclip",
             "playlistIndex": 20,
             "artist": "Dashdot, Maxximal, Ashibah",
@@ -785,7 +821,7 @@
             "durationSeconds": 296
           },
           {
-            "position": 21,
+            "position": 22,
             "type": "videoclip",
             "playlistIndex": 21,
             "artist": "Dubdogz, Fezzo, Zaark",
@@ -793,7 +829,7 @@
             "durationSeconds": 127
           },
           {
-            "position": 22,
+            "position": 23,
             "type": "videoclip",
             "playlistIndex": 22,
             "artist": "babyspoon, Melo Nada",
@@ -801,7 +837,7 @@
             "durationSeconds": 141
           },
           {
-            "position": 23,
+            "position": 24,
             "type": "videoclip",
             "playlistIndex": 23,
             "artist": "Broken",
@@ -809,7 +845,7 @@
             "durationSeconds": 143
           },
           {
-            "position": 24,
+            "position": 25,
             "type": "videoclip",
             "playlistIndex": 24,
             "artist": "Empire Of The Sun, ARTBAT",
@@ -817,7 +853,7 @@
             "durationSeconds": 238
           },
           {
-            "position": 25,
+            "position": 26,
             "type": "videoclip",
             "playlistIndex": 25,
             "artist": "oskar med k",
@@ -825,7 +861,7 @@
             "durationSeconds": 190
           },
           {
-            "position": 26,
+            "position": 27,
             "type": "videoclip",
             "playlistIndex": 26,
             "artist": "Avicii",
@@ -833,7 +869,7 @@
             "durationSeconds": 230
           },
           {
-            "position": 27,
+            "position": 28,
             "type": "videoclip",
             "playlistIndex": 27,
             "artist": "Benny Benassi, Gary Go, Skrillex",
@@ -841,7 +877,7 @@
             "durationSeconds": 209
           },
           {
-            "position": 28,
+            "position": 29,
             "type": "videoclip",
             "playlistIndex": 28,
             "artist": "MEDUZA, Alok, Goodboys",
@@ -849,7 +885,7 @@
             "durationSeconds": 158
           },
           {
-            "position": 29,
+            "position": 30,
             "type": "videoclip",
             "playlistIndex": 29,
             "artist": "Zedd, Jon Bellion",
@@ -857,7 +893,7 @@
             "durationSeconds": 253
           },
           {
-            "position": 30,
+            "position": 31,
             "type": "videoclip",
             "playlistIndex": 30,
             "artist": "Janji, Johnning",
@@ -865,9 +901,15 @@
             "durationSeconds": 208
           },
           {
-            "position": 31,
+            "position": 32,
             "type": "ending",
             "title": "Nina & Arkaios les desean una feliz navidad (Ending)",
+            "durationSeconds": 10
+          },
+          {
+            "position": 33,
+            "type": "spot-post",
+            "title": "Muse AI · Usa el código N1YFB1 (1,000M Tokens Gratis)",
             "durationSeconds": 10
           }
         ]
