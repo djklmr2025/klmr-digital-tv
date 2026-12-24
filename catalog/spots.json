@@ -4,17 +4,17 @@
     {
       "id": "spot-muse-nina-N1YFB1",
       "title": "Muse AI · Usa el código N1YFB1 (1,000M Tokens Gratis)",
-      "artist": "MUSE AI · Apoya a NINA ARKAIOS (muse.ai/join)",
+      "artist": "MUSE AI · Apoya a NINA ARKAIOS (nina-arkaios.arkaios2026.workers.dev)",
       "genre": "ECOSISTEMA ARKAIOS · SPOT",
       "badge": "PATROCINADOR · MUSE AI",
-      "url": "https://klmr-digital-tv.vercel.app/assets/spots/spot-muse-nina-N1YFB1.mp4?v=2",
-      "mp4Url": "https://klmr-digital-tv.vercel.app/assets/spots/spot-muse-nina-N1YFB1.mp4?v=2",
+      "url": "https://klmr-digital-tv.vercel.app/assets/spots/spot-muse-nina-N1YFB1.mp4?v=3",
+      "mp4Url": "https://klmr-digital-tv.vercel.app/assets/spots/spot-muse-nina-N1YFB1.mp4?v=3",
       "duration": 10,
       "format": "mp4",
       "isSponsoredSpot": true,
       "enabled": true,
       "code": "N1YFB1",
-      "ctaUrl": "https://muse.ai/join"
+      "ctaUrl": "https://nina-arkaios.arkaios2026.workers.dev/"
     }
   ]
 }
