@@ -7284,6 +7284,79 @@ function getSmartPlayoutQueue(baseCatalog, nowSeconds, totalDuration) {
 }
 // ════════════════════════════════════ FIN SMART ROTATION ENGINE ════════════
 
+function getEnabledSpecialBlocks(cfg) {
+  const list = (cfg && Array.isArray(cfg.specials)) ? cfg.specials : [];
+  const blocks = [];
+  for (let i = 0; i < list.length; i++) {
+    const s = list[i];
+    if (!s || s.enabled !== true || !Array.isArray(s.tracks)) continue;
+    const validTracks = s.tracks.filter((t) => t && t.url && Number(t.duration) > 0);
+    if (validTracks.length === 0) continue;
+    const items = [];
+    if (s.opening && s.opening.url) items.push(s.opening);
+    for (let j = 0; j < validTracks.length; j++) items.push(validTracks[j]);
+    if (s.ending && s.ending.url) items.push(s.ending);
+    blocks.push({
+      id: s.id || `special-${i + 1}`,
+      insertEveryTracks: Math.max(1, parseInt(String(s.insertEveryTracks || 56), 10)),
+      items
+    });
+  }
+  return blocks;
+}
+
+function getSpecialBlockSlots(baseLen, cfg) {
+  const blocks = getEnabledSpecialBlocks(cfg);
+  const slots = [];
+  if (baseLen <= 0 || blocks.length === 0) return slots;
+  for (let b = 0; b < blocks.length; b++) {
+    const blk = blocks[b];
+    let slotCount = 0;
+    for (let at = 0; at < baseLen; at += blk.insertEveryTracks) {
+      const items = blk.items.map((item, itemIdx) => ({
+        ...item,
+        id: `${item.id}-blk-${slotCount}-${itemIdx}`,
+        isSpecialBlock: true
+      }));
+      slots.push({ atIndex: at, items });
+      slotCount++;
+    }
+  }
+  slots.sort((a, b) => a.atIndex - b.atIndex);
+  return slots;
+}
+
+function getSpecialBlocksTotalDuration(baseLen, cfg) {
+  const slots = getSpecialBlockSlots(baseLen, cfg);
+  let total = 0;
+  for (let i = 0; i < slots.length; i++) {
+    for (let j = 0; j < slots[i].items.length; j++) {
+      total += Number(slots[i].items[j].duration) || 10;
+    }
+  }
+  return total;
+}
+
+function applySpecialBlocks(shuffledBase, cfg) {
+  const slots = getSpecialBlockSlots(shuffledBase.length, cfg);
+  if (slots.length === 0) return shuffledBase;
+  const byPos = {};
+  for (let i = 0; i < slots.length; i++) {
+    const key = String(slots[i].atIndex);
+    if (!byPos[key]) byPos[key] = [];
+    byPos[key].push(...slots[i].items);
+  }
+  const out = [];
+  for (let i = 0; i < shuffledBase.length; i++) {
+    if (byPos[String(i)]) out.push(...byPos[String(i)]);
+    out.push(shuffledBase[i]);
+  }
+  return out;
+}
+
+let SpecialsConfig = { specials: [] };
+let BaseShufflePlaylist = null;
+
 // Same anchor as /api/channel/feed (catalog/schedule.json): each extras rotation starts at track 1.
 let TimelineAnchor = 0;
 function timelineAnchorOffset(totalDuration) {
@@ -7291,9 +7364,12 @@ function timelineAnchorOffset(totalDuration) {
 }
 
 function getLiveFastPlayoutPosition() {
-  const totalDuration = BroadcastPlaylist.reduce((acc, t) => acc + (t.duration || 260), 0);
+  const baseList = BaseShufflePlaylist || BroadcastPlaylist;
+  const extraSpecialDur = getSpecialBlocksTotalDuration(baseList.length, SpecialsConfig);
+  const totalDuration = baseList.reduce((acc, t) => acc + (t.duration || 260), 0) + extraSpecialDur;
   const nowSeconds = Math.floor(Date.now() / 1000) + timelineAnchorOffset(totalDuration);
-  const activePlaylist = getSmartPlayoutQueue(BroadcastPlaylist, nowSeconds, totalDuration);
+  const shuffledBase = getSmartPlayoutQueue(baseList, nowSeconds, totalDuration);
+  const activePlaylist = applySpecialBlocks(shuffledBase, SpecialsConfig);
   let cyclePosition = nowSeconds % totalDuration;
 
   for (let i = 0; i < activePlaylist.length; i++) {
@@ -7441,16 +7517,19 @@ const loadJson = (url) => fetch(url, { cache: "no-cache" }).then(res => (res.ok 
 const catalogReady = Promise.all([
   loadJson("/catalog/active.json"),
   loadJson("/catalog/schedule.json"),
-  loadJson("/catalog/spots.json")
+  loadJson("/catalog/spots.json"),
+  loadJson("/catalog/specials.json")
 ])
-  .then(([list, schedule, spotsCfg]) => {
+  .then(([list, schedule, spotsCfg, specialsCfg]) => {
+    SpecialsConfig = specialsCfg || { specials: [] };
     if (Array.isArray(list) && list.length > 0) {
       const enabledSpots = (spotsCfg && Array.isArray(spotsCfg.spots))
         ? spotsCfg.spots.filter(s => s && s.enabled !== false && s.url)
         : [];
       const interval = Math.max(1, parseInt((spotsCfg && spotsCfg.intervalTracks) || "6", 10));
-      const merged = [];
+      let baseWithSpots = list.slice();
       if (enabledSpots.length > 0) {
+        const merged = [];
         let sIdx = 0;
         for (let i = 0; i < list.length; i++) {
           merged.push(list[i]);
@@ -7460,10 +7539,15 @@ const catalogReady = Promise.all([
             sIdx++;
           }
         }
-        BroadcastPlaylist.splice(0, BroadcastPlaylist.length, ...merged);
-      } else {
-        BroadcastPlaylist.splice(0, BroadcastPlaylist.length, ...list);
+        baseWithSpots = merged;
       }
+      BaseShufflePlaylist = baseWithSpots.slice();
+      const specialSlots = getSpecialBlockSlots(BaseShufflePlaylist.length, SpecialsConfig);
+      const specialSlotItems = [];
+      for (let i = 0; i < specialSlots.length; i++) {
+        specialSlotItems.push(...specialSlots[i].items);
+      }
+      BroadcastPlaylist.splice(0, BroadcastPlaylist.length, ...BaseShufflePlaylist, ...specialSlotItems);
     }
     if (schedule && Number(schedule.anchor)) TimelineAnchor = Number(schedule.anchor);
   });

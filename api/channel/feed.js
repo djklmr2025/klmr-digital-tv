@@ -122,6 +122,84 @@ function getSmartPlayoutQueue(baseCatalog, nowSeconds, totalDuration) {
 }
 // ════════════════════════════════════ FIN SMART ROTATION ENGINE ════════════
 
+let specialsFileCfg = { specials: [] };
+try {
+  const specialsPath = path.resolve(__dirname, '../../catalog/specials.json');
+  if (fs.existsSync(specialsPath)) {
+    specialsFileCfg = JSON.parse(fs.readFileSync(specialsPath, 'utf8'));
+  }
+} catch {}
+
+function getEnabledSpecialBlocks(cfg) {
+  const list = (cfg && Array.isArray(cfg.specials)) ? cfg.specials : [];
+  const blocks = [];
+  for (let i = 0; i < list.length; i++) {
+    const s = list[i];
+    if (!s || s.enabled !== true || !Array.isArray(s.tracks)) continue;
+    const validTracks = s.tracks.filter((t) => t && t.url && Number(t.duration) > 0);
+    if (validTracks.length === 0) continue;
+    const items = [];
+    if (s.opening && s.opening.url) items.push(s.opening);
+    for (let j = 0; j < validTracks.length; j++) items.push(validTracks[j]);
+    if (s.ending && s.ending.url) items.push(s.ending);
+    blocks.push({
+      id: s.id || `special-${i + 1}`,
+      insertEveryTracks: Math.max(1, parseInt(String(s.insertEveryTracks || 56), 10)),
+      items
+    });
+  }
+  return blocks;
+}
+
+function getSpecialBlockSlots(baseLen, cfg) {
+  const blocks = getEnabledSpecialBlocks(cfg);
+  const slots = [];
+  if (baseLen <= 0 || blocks.length === 0) return slots;
+  for (let b = 0; b < blocks.length; b++) {
+    const blk = blocks[b];
+    let slotCount = 0;
+    for (let at = 0; at < baseLen; at += blk.insertEveryTracks) {
+      const items = blk.items.map((item, itemIdx) => ({
+        ...item,
+        id: `${item.id}-blk-${slotCount}-${itemIdx}`,
+        isSpecialBlock: true
+      }));
+      slots.push({ atIndex: at, items });
+      slotCount++;
+    }
+  }
+  slots.sort((a, b) => a.atIndex - b.atIndex);
+  return slots;
+}
+
+function getSpecialBlocksTotalDuration(baseLen, cfg) {
+  const slots = getSpecialBlockSlots(baseLen, cfg);
+  let total = 0;
+  for (let i = 0; i < slots.length; i++) {
+    for (let j = 0; j < slots[i].items.length; j++) {
+      total += Number(slots[i].items[j].duration) || 10;
+    }
+  }
+  return total;
+}
+
+function applySpecialBlocks(shuffledBase, cfg) {
+  const slots = getSpecialBlockSlots(shuffledBase.length, cfg);
+  if (slots.length === 0) return shuffledBase;
+  const byPos = {};
+  for (let i = 0; i < slots.length; i++) {
+    const key = String(slots[i].atIndex);
+    if (!byPos[key]) byPos[key] = [];
+    byPos[key].push(...slots[i].items);
+  }
+  const out = [];
+  for (let i = 0; i < shuffledBase.length; i++) {
+    if (byPos[String(i)]) out.push(...byPos[String(i)]);
+    out.push(shuffledBase[i]);
+  }
+  return out;
+}
+
 function buildEffectiveBroadcastQueue() {
   if (!SponsoredSpots || SponsoredSpots.length === 0) {
     return MasterCatalog;
@@ -179,10 +257,12 @@ module.exports = async (req, res) => {
   const isLive = await checkShoutcastLive();
 
   const baseCatalog = buildEffectiveBroadcastQueue();
-  const totalDuration = baseCatalog.reduce((acc, t) => acc + (t.duration || 260), 0);
+  const extraSpecialDur = getSpecialBlocksTotalDuration(baseCatalog.length, specialsFileCfg);
+  const totalDuration = baseCatalog.reduce((acc, t) => acc + (t.duration || 260), 0) + extraSpecialDur;
   const TIMELINE_ANCHOR_OFFSET = anchorOffset(totalDuration);
   const nowSeconds = Math.floor(Date.now() / 1000);
-  const effectivePlaylist = getSmartPlayoutQueue(baseCatalog, nowSeconds + TIMELINE_ANCHOR_OFFSET, totalDuration);
+  const shuffledBase = getSmartPlayoutQueue(baseCatalog, nowSeconds + TIMELINE_ANCHOR_OFFSET, totalDuration);
+  const effectivePlaylist = applySpecialBlocks(shuffledBase, specialsFileCfg);
   let cyclePosition = ((nowSeconds + TIMELINE_ANCHOR_OFFSET) % totalDuration + totalDuration) % totalDuration;
   let activeIndex = 0;
   let seekSeconds = 0;
