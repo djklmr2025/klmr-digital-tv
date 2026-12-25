@@ -6,6 +6,7 @@
 const fs = require('fs');
 const path = require('path');
 const assert = require('assert');
+const vm = require('vm');
 
 const ROOT = path.resolve(__dirname, '..');
 const app = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
@@ -19,16 +20,37 @@ function engine(src) {
   return src.slice(start, end);
 }
 
+function findJsonArrayEnd(src, openBracketIdx) {
+  let depth = 0;
+  let inString = false;
+  let escaped = false;
+  for (let i = openBracketIdx; i < src.length; i++) {
+    const ch = src[i];
+    if (inString) {
+      if (escaped) { escaped = false; continue; }
+      if (ch === '\\') { escaped = true; continue; }
+      if (ch === '"') inString = false;
+      continue;
+    }
+    if (ch === '"') { inString = true; continue; }
+    if (ch === '[') depth++;
+    else if (ch === ']' && --depth === 0) return i;
+  }
+  return -1;
+}
+
 function fallback(src) {
   const key = 'const BroadcastPlaylist = [';
-  const st = src.indexOf(key) + key.length - 1;
-  let depth = 0;
-  for (let i = st; i < src.length; i++) {
-    if (src[i] === '[') depth++;
-    else if (src[i] === ']' && --depth === 0) return JSON.parse(src.slice(st, i + 1));
-  }
-  throw new Error('BroadcastPlaylist not found');
+  const st = src.indexOf(key);
+  if (st < 0) throw new Error('BroadcastPlaylist not found');
+  const openBracketIdx = st + key.length - 1;
+  const end = findJsonArrayEnd(src, openBracketIdx);
+  if (end < 0) throw new Error('BroadcastPlaylist closing bracket not found');
+  return JSON.parse(src.slice(openBracketIdx, end + 1));
 }
+
+new vm.Script(app, { filename: 'app.js' });
+new vm.Script(feedSrc, { filename: 'api/channel/feed.js' });
 
 const squash = (s) => s.replace(/\/\/.*$/gm, '').replace(/\s+/g, ' ').trim();
 assert.strictEqual(squash(engine(app)), squash(engine(feedSrc)), 'rotation engine differs between app.js and feed.js');

@@ -30,18 +30,36 @@ function validate(list) {
   }
 }
 
+function findJsonArrayEnd(src, openBracketIdx) {
+  let depth = 0;
+  let inString = false;
+  let escaped = false;
+  for (let i = openBracketIdx; i < src.length; i++) {
+    const ch = src[i];
+    if (inString) {
+      if (escaped) { escaped = false; continue; }
+      if (ch === '\\') { escaped = true; continue; }
+      if (ch === '"') inString = false;
+      continue;
+    }
+    if (ch === '"') { inString = true; continue; }
+    if (ch === '[') depth++;
+    else if (ch === ']' && --depth === 0) return i;
+  }
+  return -1;
+}
+
 function writeAppFallback(list) {
   const src = fs.readFileSync(APP, 'utf8');
   const start = src.indexOf(FALLBACK_START);
   if (start < 0) throw new Error('no encuentro BroadcastPlaylist en app.js');
-  let depth = 0;
-  let end = -1;
-  for (let i = start + FALLBACK_START.length - 1; i < src.length; i++) {
-    if (src[i] === '[') depth++;
-    else if (src[i] === ']' && --depth === 0) { end = i; break; }
-  }
+  const openBracketIdx = start + FALLBACK_START.length - 1;
+  const end = findJsonArrayEnd(src, openBracketIdx);
+  if (end < 0) throw new Error('no encuentro el cierre de BroadcastPlaylist en app.js');
   const body = JSON.stringify(list, null, 2);
-  const next = src.slice(0, start) + 'const BroadcastPlaylist = ' + body + src.slice(end + 1);
+  const after = src.slice(end + 1);
+  const sep = (after.length > 0 && after[0] !== ';' && after[0] !== '\r' && after[0] !== '\n') ? ';\n' : '';
+  const next = src.slice(0, start) + 'const BroadcastPlaylist = ' + body + sep + after;
   if (next !== src) fs.writeFileSync(APP, next);
 }
 
